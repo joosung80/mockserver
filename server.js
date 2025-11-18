@@ -33,6 +33,46 @@ const createCardInfo = () => {
   };
 };
 
+// 루트 경로 - 사용법 안내
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'Mock API 서버에 오신 것을 환영합니다!',
+    description: '이 서버는 가짜 데이터를 생성하는 Mock API 서버입니다.',
+    endpoints: {
+      '/api/mock': {
+        method: 'GET',
+        description: 'Mock 데이터 생성',
+        parameters: {
+          type: {
+            required: true,
+            options: ['user', 'card'],
+            description: '생성할 데이터 타입'
+          },
+          count: {
+            required: false,
+            type: 'number',
+            default: 1,
+            max: 100,
+            description: '생성할 데이터 개수'
+          }
+        },
+        examples: [
+          `http://localhost:${PORT}/api/mock?type=user`,
+          `http://localhost:${PORT}/api/mock?type=card`,
+          `http://localhost:${PORT}/api/mock?type=user&count=5`
+        ]
+      }
+    },
+    responseFormat: {
+      success: {
+        type: 'string (user 또는 card)',
+        total: 'number',
+        data: 'object 또는 array'
+      }
+    }
+  });
+});
+
 // API 엔드포인트 정의
 app.get('/api/mock', (req, res) => {
   const { type, count } = req.query;

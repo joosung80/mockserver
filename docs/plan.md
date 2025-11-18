@@ -2,6 +2,8 @@
 
 이 서버는 `GET /api/mock?type=user` 또는 `GET /api/mock?type=card` 요청을 받아 가짜 데이터를 JSON 형태로 반환합니다.
 
+루트 경로(`GET /`)에 접속하면 API 사용법을 JSON 형식으로 확인할 수 있습니다.
+
 ### 1\. 사전 준비 (프로젝트 설정)
 
 먼저 폴더를 만들고 필요한 라이브러리를 설치해야 합니다. 터미널에서 아래 명령어를 순서대로 입력하세요.
@@ -67,6 +69,46 @@ const createCardInfo = () => {
   };
 };
 
+// 루트 경로 - 사용법 안내
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'Mock API 서버에 오신 것을 환영합니다!',
+    description: '이 서버는 가짜 데이터를 생성하는 Mock API 서버입니다.',
+    endpoints: {
+      '/api/mock': {
+        method: 'GET',
+        description: 'Mock 데이터 생성',
+        parameters: {
+          type: {
+            required: true,
+            options: ['user', 'card'],
+            description: '생성할 데이터 타입'
+          },
+          count: {
+            required: false,
+            type: 'number',
+            default: 1,
+            max: 100,
+            description: '생성할 데이터 개수'
+          }
+        },
+        examples: [
+          `http://localhost:${PORT}/api/mock?type=user`,
+          `http://localhost:${PORT}/api/mock?type=card`,
+          `http://localhost:${PORT}/api/mock?type=user&count=5`
+        ]
+      }
+    },
+    responseFormat: {
+      success: {
+        type: 'string (user 또는 card)',
+        total: 'number',
+        data: 'object 또는 array'
+      }
+    }
+  });
+});
+
 // API 엔드포인트 정의
 app.get('/api/mock', (req, res) => {
   const { type, count } = req.query;
@@ -112,6 +154,7 @@ app.get('/api/mock', (req, res) => {
 // 서버 시작
 app.listen(PORT, () => {
   console.log(`🛒 쇼핑몰 Mock 서버가 실행되었습니다: http://localhost:${PORT}`);
+  console.log(`👉 사용법 안내: http://localhost:${PORT}/`);
   console.log(`👉 테스트 예시 (유저): http://localhost:${PORT}/api/mock?type=user`);
   console.log(`👉 테스트 예시 (카드): http://localhost:${PORT}/api/mock?type=card`);
 });
@@ -142,6 +185,11 @@ PORT=3000
 
 2.  **브라우저 또는 포스트맨(Postman)에서 접속:**
 
+      * **사용법 안내 (루트 경로):**
+        `http://localhost:3000/`
+        
+        루트 경로에 접속하면 API 사용법을 JSON 형식으로 확인할 수 있습니다.
+
       * **유저 정보 1명 조회:**
         `http://localhost:3000/api/mock?type=user`
 
@@ -153,7 +201,48 @@ PORT=3000
 
 ### 5\. 결과 예시 (JSON)
 
-**요청: `?type=user`**
+**요청: `GET /` (루트 경로 - 사용법 안내)**
+
+```json
+{
+  "message": "Mock API 서버에 오신 것을 환영합니다!",
+  "description": "이 서버는 가짜 데이터를 생성하는 Mock API 서버입니다.",
+  "endpoints": {
+    "/api/mock": {
+      "method": "GET",
+      "description": "Mock 데이터 생성",
+      "parameters": {
+        "type": {
+          "required": true,
+          "options": ["user", "card"],
+          "description": "생성할 데이터 타입"
+        },
+        "count": {
+          "required": false,
+          "type": "number",
+          "default": 1,
+          "max": 100,
+          "description": "생성할 데이터 개수"
+        }
+      },
+      "examples": [
+        "http://localhost:3000/api/mock?type=user",
+        "http://localhost:3000/api/mock?type=card",
+        "http://localhost:3000/api/mock?type=user&count=5"
+      ]
+    }
+  },
+  "responseFormat": {
+    "success": {
+      "type": "string (user 또는 card)",
+      "total": "number",
+      "data": "object 또는 array"
+    }
+  }
+}
+```
+
+**요청: `GET /api/mock?type=user`**
 
 ```json
 {
